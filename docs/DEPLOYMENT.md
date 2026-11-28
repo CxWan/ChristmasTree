@@ -18,8 +18,9 @@ files, so "deployment" means pointing Pages at the right branch and folder.
 4. Wait for the first build (usually 30–90 s). The page reloads with a banner
    showing the published URL once it is live.
 
-> Status as of the last time this document was updated: **Pages is not enabled
-> yet**, so `https://cxwan.github.io/ChristmasTree/` currently returns 404.
+> Status: **enabled** — Pages serves `main` / `(root)` and the first build
+> completed successfully. The steps below document how it was set up, and how
+> to re-do it if the setting is ever reset.
 
 ### Custom domain (optional)
 

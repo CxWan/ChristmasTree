@@ -91,10 +91,15 @@ Christmas-Website/
 
 ## 🌐 Live demo
 
-GitHub Pages is **not enabled yet**. The URLs below are the intended ones and will start working once Pages is switched on in the repository settings — see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Live on GitHub Pages (source: `main` → repository root).
 
-| Version | URL (pending) |
-|---------|---------------|
+| Version | URL |
+|---------|-----|
+| Hub | [cxwan.github.io/ChristmasTree](https://cxwan.github.io/ChristmasTree/) |
+| Desktop | [cxwan.github.io/ChristmasTree/desktop/](https://cxwan.github.io/ChristmasTree/desktop/) |
+| Mobile | [cxwan.github.io/ChristmasTree/mobile/](https://cxwan.github.io/ChristmasTree/mobile/) |
+
+---------|---------------|
 | Desktop | `https://cxwan.github.io/ChristmasTree/desktop/` |
 | Mobile | `https://cxwan.github.io/ChristmasTree/mobile/` |
 
