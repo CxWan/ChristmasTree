@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05080f">
+<title>Merry Christmas · 圣诞树</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    display: grid; place-items: center; padding: 28px 20px 40px; min-height: 100dvh;
+    background: radial-gradient(120% 80% at 50% 0%, #10203a 0%, #070e1a 55%, #03060b 100%);
+    color: #dbe9f8;
+    font: 15px/1.7 "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  }
+  main { width: min(780px, 100%); }
+  h1 {
+    margin: 0 0 4px; text-align: center;
+    font: 400 clamp(34px, 7vw, 52px)/1.25 "Brush Script MT", "Segoe Script", "Snell Roundhand", cursive;
+  }
+  .sub { margin: 0 0 26px; text-align: center; color: #8fa6bd; font-size: 13px; letter-spacing: .18em; }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  a.card {
+    position: relative; display: block; padding: 20px 20px 18px;
+    border-radius: 16px; text-decoration: none; color: inherit;
+    background: linear-gradient(180deg, rgba(30, 52, 84, .55), rgba(12, 22, 38, .55));
+    border: 1px solid rgba(140, 190, 240, .22);
+    transition: border-color .25s ease, transform .25s ease, background .25s ease;
+  }
+  a.card:hover, a.card.rec { border-color: rgba(150, 210, 255, .55); background: linear-gradient(180deg, rgba(38, 66, 104, .62), rgba(14, 26, 44, .6)); }
+  a.card:hover { transform: translateY(-2px); }
+  a.card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: .05em; }
+  a.card p { margin: 0; color: #8fa6bd; font-size: 13px; }
+  a.card .badge {
+    position: absolute; top: 12px; right: 12px; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; color: #bfe4ff; background: rgba(120, 200, 255, .16);
+    border: 1px solid rgba(120, 200, 255, .35);
+  }
+  .hint { margin-top: 22px; text-align: center; color: #7d93aa; font-size: 12.5px; }
+  .hint b { color: #b6cde4; font-weight: 600; }
+  footer { margin-top: 30px; text-align: center; color: #55687c; font-size: 12px; }
+  footer a { color: #7f9ab4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Merry&nbsp;Christmas</h1>
+  <p class="sub">粒子圣诞树 · 极光 · 雪</p>
+
+  <div class="grid">
+    <a class="card" data-key="pc" href="pc.html">
+      <h2>PC · 横屏版</h2>
+      <p>16:9 构图，电脑 / 平板横屏，观感最完整</p>
+    </a>
+    <a class="card" data-key="mobile" href="mobile.html">
+      <h2>手机 · 竖屏版</h2>
+      <p>全屏竖屏，按钮式「重播 / 复位」，适合单手握持</p>
+    </a>
+  </div>
+
+  <p class="hint">进入后请<b>点一下画面</b>——浏览器只允许在点击之后播放声音。</p>
+
+  <footer>
+    字体 Great Vibes（SIL OFL 1.1）· 背景音乐见 <code>bgm.mp3</code> ·
+    源码说明见 <a href="README.md">README</a>
+  </footer>
+</main>
+
+<script>
+  // 按打开时的屏幕方向，给推荐的那个入口加一个标记
+  (function () {
+    var vertical = window.innerHeight > window.innerWidth;
+    var card = document.querySelector('.card[data-key="' + (vertical ? 'mobile' : 'pc') + '"]');
+    if (!card) return;
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = '推荐';
+    card.appendChild(badge);
+    card.classList.add('rec');
+  })();
+</script>
+</body>
+</html>
