@@ -66,10 +66,10 @@ const SETTINGS = Object.freeze({
 
       /* 代码滚动面板：铺在圣诞树左后方的空白天空里 */
       .winter-code {
-        inset: 2.5% auto 30% 0;
-        width: 56%;
-        color: #55636f;   /* 覆盖左半边天空 */
-        mask-image: linear-gradient(transparent, #000 9%, #000 72%, transparent);
+        inset: 30% auto 34% 3%;
+        width: 46%;
+        color: #4d5b67;
+        mask-image: linear-gradient(transparent, #000 12%, #000 74%, transparent);
       }
       .winter-code pre {
         font-size: clamp(6px, 1.95cqw, 22px);
@@ -81,11 +81,21 @@ const SETTINGS = Object.freeze({
     }
     #arctic {
       z-index: 0;
-      /* 横向拉长成网页那种比例，左右超出部分被 .stage 裁掉 */
-      transform: scaleX(1.55);
-      transform-origin: 50% 50%;
+      /* 极光按 16:9 的自然比例画，宽度铺满屏幕、贴在顶部，不再拉伸变形 */
+      width: 100vw;
+      height: auto;
+      top: 0;
+      bottom: auto;
+      /* 底部渐隐：把极光自带的远山/湖面地平线化掉，避免和 3D 场景打架 */
+      mask-image: linear-gradient(to bottom, #000 42%, rgba(0,0,0,.35) 62%, transparent 76%);
     }
     #snow { z-index: 2; pointer-events: none; }
+    /* 极光底边柔化，避免出现一条硬边 */
+    .stage::before {
+      content: ''; position: absolute; z-index: 1; pointer-events: none;
+      left: 0; right: 0; top: 0; height: 62vh;
+      background: linear-gradient(180deg, transparent 58%, rgba(3, 8, 16, .85) 88%, #05080f 100%);
+    }
     #scene { z-index: 1; mix-blend-mode: screen; }
     #accents { z-index: 3; pointer-events: none; }
     #start {
@@ -2809,14 +2819,17 @@ function createOverlay(canvas, options = {}) {
 
   return function draw(time, camera, opening) {
     if (!context) return;
-    const scaleX = canvas.width / width;
-    const scaleY = canvas.height / height;
-    context.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-    context.clearRect(0, 0, width, height);
+    // 等比缩放：以"覆盖屏幕"为准，多出来的左右部分被裁掉
+    // （之前是 scaleX/scaleY 各拉一次，星星和雪花就被压扁了）
+    const cover = Math.max(canvas.width / width, canvas.height / height);
+    const offsetX = (canvas.width - width * cover) / 2;
+    const offsetY = (canvas.height - height * cover) / 2;
+    context.setTransform(cover, 0, 0, cover, offsetX, offsetY);
+    context.clearRect(-width, -height, width * 3, height * 3);
     drawBaubles(context, time, camera);
     drawDecor(context, time, camera);
     drawStar(context, time, opening.star, camera);
-    drawGreeting(context, time, scaleY, { start: titleAt, duration: 1.50, baseline: titleY, width: 550 });
+    drawGreeting(context, time, cover, { start: titleAt, duration: 1.50, baseline: titleY, width: 550 });
   };
 }
 
@@ -2897,7 +2910,12 @@ function fit() {
   canvas.width = width; canvas.height = height;
   accents.width = width; accents.height = height;
   snow.width = width; snow.height = height;
-  arctic.width = width; arctic.height = height;
+  // 极光画布固定 16:9，按屏宽显示
+  const arW = Math.max(2, Math.round(width));
+  const arH = Math.max(2, Math.round(width * 9 / 16));
+  arctic.width = arW; arctic.height = arH;
+  arctic.style.width = '100vw';
+  arctic.style.height = 'auto';
   snowLayer.resize();
   if (changed) scene.resize();
 }
@@ -2926,7 +2944,7 @@ function paint(time) {
   let camera = cameraAt(time, reducedMotion.matches);
   // 竖屏：镜头拉远一点，整棵树才装得下（16:9 的取景直接搬到竖屏会裁掉树底）
   if (stage.clientHeight > stage.clientWidth * 1.05) {
-    camera = cameraView(camera.yaw, camera.pitch, camera.zoom * 0.72, camera.shiftX, camera.shiftY);
+    camera = cameraView(camera.yaw, camera.pitch, camera.zoom * 0.68, camera.shiftX, camera.shiftY);
   }
   backdrop.draw(time);
   // A smaller shift of the distant shore gives the low shot depth.
