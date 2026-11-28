@@ -56,8 +56,7 @@ const SETTINGS = Object.freeze({
     @media (max-aspect-ratio: 1 / 1) {
       .stage { width: 100vw; height: 100dvh; aspect-ratio: auto; }
       #start strong { font-size: 34px; }
-      #tips { font-size: 11px; right: 12px; bottom: 10px; }
-    }
+      }
     .stage, .stage canvas { touch-action: none; }
 
     /* ---------- 竖屏适配 ---------- */
@@ -82,14 +81,29 @@ const SETTINGS = Object.freeze({
     #arctic {
       z-index: 0;
       /* 极光按 16:9 的自然比例画，宽度铺满屏幕、贴在顶部，不再拉伸变形 */
+      /* 铺满整个屏幕高度：极光上下半屏都有，不再只出现在顶部 */
       width: 100vw;
-      height: auto;
-      top: 0;
-      bottom: auto;
-      /* 底部渐隐：把极光自带的远山/湖面地平线化掉，避免和 3D 场景打架 */
-      mask-image: linear-gradient(to bottom, #000 42%, rgba(0,0,0,.35) 62%, transparent 76%);
+      height: 100dvh;
+      top: 0; bottom: 0;
+      /* 底部渐隐，柔化它自带的湖面地平线 */
+      mask-image: linear-gradient(to bottom, #000 55%, rgba(0,0,0,.5) 78%, transparent 96%);
     }
     #snow { z-index: 2; pointer-events: none; }
+    /* 下半屏再补一层柔和的极光辉光（青绿 + 淡紫），让下方也有光 */
+    .stage::after {
+      content: ''; position: absolute; inset: auto 0 0 0; height: 52%;
+      z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(90% 70% at 22% 100%, rgba(70, 170, 150, .20), transparent 68%),
+        radial-gradient(80% 62% at 78% 100%, rgba(120, 90, 190, .16), transparent 70%);
+    }
+    /* 下半屏的极光：把顶部极光镜像到底部，像湖面倒影，整块背景都有光 */
+    #arctic2 {
+      z-index: 0;
+      width: 100vw; height: auto;
+      top: auto; bottom: 0;
+      display: none;
+    }
     /* 极光底边柔化，避免出现一条硬边 */
     .stage::before {
       content: ''; position: absolute; z-index: 1; pointer-events: none;
@@ -177,6 +191,7 @@ const SETTINGS = Object.freeze({
 <body>
   <main class="stage" role="img" aria-label="A glowing five-pointed star bounces on a frozen lake and draws a Christmas tree beneath the aurora. Merry Christmas.">
     <canvas id="arctic" aria-hidden="true"></canvas>
+    <canvas id="arctic2" aria-hidden="true"></canvas>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="winter-code" aria-hidden="true">
   <div class="winter-code-scroll">
@@ -265,7 +280,7 @@ const SETTINGS = Object.freeze({
       <button id="btn-replay" type="button">↻ 重播</button>
       <button id="btn-reset" type="button">⟲ 复位</button>
     </div>
-    <div id="tips"><b>R</b> 重播 · 滑动屏幕拖动查看 · 双击复位 · <b>F</b> 全屏 · <b>M</b> 静音</div>
+    
     <audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline></audio>
   </main>
   <script>
@@ -2878,6 +2893,8 @@ function createSnowLayer(canvas) {
 const stage = document.querySelector('.stage');
 const accents = document.querySelector('#accents');
 const arctic = document.querySelector('#arctic');
+const arctic2 = document.querySelector('#arctic2');
+const arctic2Ctx = arctic2 ? arctic2.getContext('2d') : null;
 let canvas = document.querySelector('#scene');
 const qa = new URLSearchParams(location.search).get('qa');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2916,6 +2933,11 @@ function fit() {
   arctic.width = arW; arctic.height = arH;
   arctic.style.width = '100vw';
   arctic.style.height = 'auto';
+  if (arctic2) {
+    arctic2.width = arW; arctic2.height = arH;
+    arctic2.style.width = '100vw';
+    arctic2.style.height = 'auto';
+  }
   snowLayer.resize();
   if (changed) scene.resize();
 }
@@ -2944,9 +2966,15 @@ function paint(time) {
   let camera = cameraAt(time, reducedMotion.matches);
   // 竖屏：镜头拉远一点，整棵树才装得下（16:9 的取景直接搬到竖屏会裁掉树底）
   if (stage.clientHeight > stage.clientWidth * 1.05) {
-    camera = cameraView(camera.yaw, camera.pitch, camera.zoom * 0.68, camera.shiftX, camera.shiftY);
+    // 竖屏整体上移，给下方留出呼吸空间
+    camera = cameraView(camera.yaw, camera.pitch, camera.zoom * 0.68, camera.shiftX, camera.shiftY + 0.06);
   }
   backdrop.draw(time);
+  // 极光镜像到底部（倒影）
+  if (arctic2Ctx) {
+    arctic2Ctx.clearRect(0, 0, arctic2.width, arctic2.height);
+    arctic2Ctx.drawImage(arctic, 0, 0, arctic2.width, arctic2.height);
+  }
   // A smaller shift of the distant shore gives the low shot depth.
   const parallax = 1 - smooth(SETTINGS.phases.ribbonStart, SETTINGS.phases.crown, time);
   arctic.style.transform = parallax && !reducedMotion.matches
