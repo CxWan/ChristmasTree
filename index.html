@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05080f">
-<title>Merry Christmas · 圣诞树</title>
+<title>Christmas Interactive Website</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -15,12 +15,12 @@
     color: #dbe9f8;
     font: 15px/1.7 "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
   }
-  main { width: min(780px, 100%); }
+  main { width: min(760px, 100%); }
   h1 {
     margin: 0 0 4px; text-align: center;
     font: 400 clamp(34px, 7vw, 52px)/1.25 "Brush Script MT", "Segoe Script", "Snell Roundhand", cursive;
   }
-  .sub { margin: 0 0 26px; text-align: center; color: #8fa6bd; font-size: 13px; letter-spacing: .18em; }
+  .sub { margin: 0 0 26px; text-align: center; color: #8fa6bd; font-size: 13px; letter-spacing: .16em; }
   .grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
   @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
   a.card {
@@ -30,7 +30,10 @@
     border: 1px solid rgba(140, 190, 240, .22);
     transition: border-color .25s ease, transform .25s ease, background .25s ease;
   }
-  a.card:hover, a.card.rec { border-color: rgba(150, 210, 255, .55); background: linear-gradient(180deg, rgba(38, 66, 104, .62), rgba(14, 26, 44, .6)); }
+  a.card:hover, a.card.rec {
+    border-color: rgba(150, 210, 255, .55);
+    background: linear-gradient(180deg, rgba(38, 66, 104, .62), rgba(14, 26, 44, .6));
+  }
   a.card:hover { transform: translateY(-2px); }
   a.card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: .05em; }
   a.card p { margin: 0; color: #8fa6bd; font-size: 13px; }
@@ -48,44 +51,38 @@
 <body>
 <main>
   <h1>Merry&nbsp;Christmas</h1>
-  <p class="sub">粒子圣诞树 · 极光 · 雪</p>
+  <p class="sub">PARTICLE TREE · AURORA · SNOW · MUSIC</p>
 
   <div class="grid">
-    <a class="card" data-key="pc" href="pc.html">
-      <h2>PC · 横屏版</h2>
-      <p>16:9 构图，电脑 / 平板横屏，观感最完整</p>
+    <a class="card" data-key="desktop" href="desktop/">
+      <h2>Desktop · 16:9</h2>
+      <p>Cinematic widescreen composition for laptop and desktop screens</p>
     </a>
-    <a class="card" data-key="pc-single" href="pc-single.html">
-      <h2>PC 单文件版 · 含音乐</h2>
-      <p>16:9 横屏 + 内嵌音乐，同样只有一个文件</p>
-    </a>
-    <a class="card" data-key="single" href="single.html">
-      <h2>单文件版 · 含音乐</h2>
-      <p>音乐以 Base64 内嵌，只有这一个文件也能完整播放</p>
-    </a>
-    <a class="card" data-key="mobile" href="mobile.html">
-      <h2>手机 · 竖屏版</h2>
-      <p>全屏竖屏，按钮式「重播 / 复位」，适合单手握持</p>
+    <a class="card" data-key="mobile" href="mobile/">
+      <h2>Mobile · Portrait</h2>
+      <p>Full-bleed portrait layout with thumb-reachable controls</p>
     </a>
   </div>
 
-  <p class="hint">进入后请<b>点一下画面</b>——浏览器只允许在点击之后播放声音。</p>
+  <p class="hint">Tap or click once inside — browsers only allow audio to start inside a gesture.</p>
 
   <footer>
-    字体 Great Vibes（SIL OFL 1.1）· 背景音乐见 <code>bgm.mp3</code> ·
-    源码说明见 <a href="README.md">README</a>
+    Both builds are single, self-contained HTML files ·
+    <a href="README.md">README</a> ·
+    <a href="docs/DEPLOYMENT.md">Deployment</a>
   </footer>
 </main>
 
 <script>
-  // 按打开时的屏幕方向，给推荐的那个入口加一个标记
+  // Highlight the build that matches the current screen orientation.
   (function () {
-    var vertical = window.innerHeight > window.innerWidth;
-    var card = document.querySelector('.card[data-key="' + (vertical ? 'mobile' : 'pc') + '"]');
+    var portrait = window.innerHeight > window.innerWidth;
+    var key = portrait ? 'mobile' : 'desktop';
+    var card = document.querySelector('.card[data-key="' + key + '"]');
     if (!card) return;
     var badge = document.createElement('span');
     badge.className = 'badge';
-    badge.textContent = '推荐';
+    badge.textContent = 'Recommended';
     card.appendChild(badge);
     card.classList.add('rec');
   })();

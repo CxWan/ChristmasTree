@@ -1,144 +1,173 @@
-# 🎄 Christmas Tree · 粒子圣诞树
+# 🎄 Christmas Interactive Website
 
-一份可以在浏览器里直接打开的 **3D 粒子圣诞树**：极光夜空、飘雪、螺旋绸带、树梢松绿、四角星芒，并带背景音乐。
+A self-contained, interactive Christmas scene for the web — **two independent builds**, one for desktop and one for mobile. Each is a single HTML file with the visuals, the embedded font **and the background music** packed inside: no build step, no CDN, no external asset requests.
 
-支持 **PC 横屏** 与 **手机竖屏** 两套界面，都是**单文件 HTML**，不依赖任何框架或构建工具。
+> 一个完全自包含的圣诞主题交互网页，分为**桌面版**与**手机版**两个独立版本。每个版本都是一个单独的 HTML 文件，画面、字体与背景音乐全部内嵌，双击即可运行，无需任何构建工具或网络资源。
 
-![PC 版](preview-pc.png)
+---
 
-## 在线观看
+## ✨ Preview
 
-启用 GitHub Pages 后（见下方「部署」），直接打开：
+| Desktop · 16:9 | Mobile · portrait |
+| :---: | :---: |
+| ![Desktop preview](assets/preview-desktop.png) | ![Mobile preview](assets/preview-mobile.png) |
 
+---
+
+## 🎯 What it is
+
+The same scene, authored twice for two very different canvases:
+
+- **Desktop** keeps a cinematic 16:9 frame (letterboxed, like a short film) with the tree centred, ornaments lit from the ground ring, and the code wall drifting on the left.
+- **Mobile** is a portrait-native composition: the stage fills the viewport, the camera pulls back so the whole tree fits, the aurora becomes a full-height curtain, the greeting is scaled to the screen width, and controls move to a thumb-reachable corner above the safe area.
+
+The particle tree and the animations are driven by the same WebGL2 renderer in both builds, but the composition, camera framing, text sizing and control placement are **deliberately not shared** — they are tuned per device instead of being one responsive page.
+
+---
+
+## 🚀 Features
+
+### Shared
+- **Particle Christmas tree** — tens of thousands of GPU points forming the canopy, the spiral garlands and the ground ring.
+- **Aurora night sky** — a procedurally animated 2D canvas backdrop.
+- **Snow** — an independent layer drawn in screen pixels, so flakes stay round at any aspect ratio.
+- **Radiant star** — a four-point star with corona, rays and flickering glints on the tree top.
+- **"Merry Christmas" greeting** — Great Vibes (embedded as a base64 WOFF2 subset), drawn with a silver gradient and a soft bloom.
+- **Scrolling code wall** — a decorative Python listing, two identical copies plus a CSS `translateY(-50%)` loop, faded out on three edges with `mask-image`.
+- **Embedded background music** — a 64 kbps MP3 stored as base64 inside the HTML, decoded at runtime into a `Blob` URL and played through a single `<audio>` element. 30 % volume, looping.
+- **Opening gate** — the page waits for one tap/click; that same gesture starts both the animation and the music (browser autoplay policy).
+- **Graceful fallbacks** — Canvas 2D renderer when WebGL2 is unavailable; `prefers-reduced-motion` still shows the finished frame.
+
+### Desktop only
+- 16:9 stage with letterboxing, framed for large screens.
+- Static hint line in the bottom-right corner: `R` replay · drag to orbit · double-click to reset · `F` fullscreen · `M` mute.
+- Mouse drag to orbit the tree around its axis.
+- Keyboard shortcuts: `R` restart (animation + music from zero), `F` fullscreen, `M` mute.
+
+### Mobile only
+- **Portrait-native layout** — stage fills `100vw × 100dvh`, camera pulled back so the tree, the ground ring and the greeting all fit.
+- **Touch drag to orbit** (`touch-action: none`, so the page never scrolls or zooms mid-gesture).
+- **Bottom-right controls** — `↻ 重播` and `⟲ 复位`, positioned with `env(safe-area-inset-*)` so they clear the iPhone home indicator and the Android gesture bar.
+- Greeting scaled to 82 % of the screen width and re-positioned together with the tree, so both move as one unit.
+- Optimised render resolution (`devicePixelRatio` capped, height ceiling around 1080 px) for steadier frame rates on phones.
+
+---
+
+## 📁 Project structure
+
+```text
+Christmas-Website/
+├── README.md
+├── .gitignore
+├── LICENSE                  # placeholder — licence still to be confirmed
+├── index.html               # small hub page linking to both builds
+│
+├── desktop/
+│   └── index.html           # desktop build (self-contained, ~1.9 MB)
+│
+├── mobile/
+│   └── index.html           # mobile build (self-contained, ~1.9 MB)
+│
+├── assets/
+│   ├── preview-desktop.png  # README screenshots
+│   ├── preview-mobile.png
+│   └── FONT-LICENSE.txt     # SIL OFL 1.1 for the embedded Great Vibes subset
+│
+└── docs/
+    ├── DEPLOYMENT.md        # GitHub Pages guide + verification checklist
+    └── PROJECT_STRUCTURE.md # file map, entry points, maintenance notes
 ```
-https://cxwan.github.io/ChristmasTree/
-```
 
-首页会自动给出推荐入口：
+| Directory | Purpose |
+|-----------|---------|
+| `desktop/` | Desktop entry. Everything it needs is inside `index.html`. |
+| `mobile/` | Mobile entry. Everything it needs is inside `index.html`. |
+| `assets/` | Documentation assets only — preview images and the font licence. **Nothing here is loaded by the pages.** |
+| `docs/` | Deployment and maintenance documentation. |
 
-| 入口 | 适用 |
-|------|------|
-| `pc.html` | 电脑、平板横屏（16:9 构图） |
-| `mobile.html` | 手机竖屏（全屏铺满，带重播/复位按钮） |
+> The two builds share no runtime files — no shared CSS, JS, font or audio file. That is intentional; see [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
 
-> 进入后需要**点一下画面**（「点击开始」），因为浏览器只允许在用户手势之后播放声音。
+---
 
-## 单文件版（音乐内嵌）
+## 🌐 Live demo
 
-single.html 是**完全自包含**的版本：树、极光、雪、代码墙、祝福语**以及背景音乐**全部在一个文件里。
+GitHub Pages is **not enabled yet**. The URLs below are the intended ones and will start working once Pages is switched on in the repository settings — see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-- 音乐以 data:audio/mpeg;base64,... 内嵌，不依赖 gm.mp3
-- 文件约 1.9 MB（音频 1.3 MB @64 kbps + base64 膨胀 33%）
-- 打开后点一下「点击开始」，动画与音乐在同一手势里同时开始（不会再需要点第二次）
-- 页面上没有独立的音乐开关：音乐作为背景随页面一起运行，30% 音量、循环播放
-- 适合直接发给别人、离线打开、或部署到任意静态托管
+| Version | URL (pending) |
+|---------|---------------|
+| Desktop | `https://cxwan.github.io/ChristmasTree/desktop/` |
+| Mobile | `https://cxwan.github.io/ChristmasTree/mobile/` |
 
-其中 pc-single.html 是同一套内嵌方案的 **PC 横屏版**。
+---
 
-其他两个入口（pc.html / mobile.html）仍然引用外部 gm.mp3。
+## 💻 Run locally
 
-## 效果
+Both files also work straight from disk, but a local HTTP server is closer to production (and avoids `file://` quirks in some browsers).
 
-| PC · 横屏 | 手机 · 竖屏 |
-|-----------|-------------|
-| ![pc](preview-pc.png) | ![mobile](preview-mobile.png) |
+**Option A — VS Code Live Server**
 
-## 操作
+1. Open the project folder in VS Code.
+2. Install the *Live Server* extension.
+3. Right-click `desktop/index.html` (or `mobile/index.html`) → **Open with Live Server**.
 
-| 操作 | 效果 |
-|------|------|
-| 点击/轻触 | 开始动画 + 播放音乐（音量 30%，循环） |
-| 按住拖动 | 绕树旋转、上下俯仰（查看树体） |
-| 双击 | 视角复位 |
-| `R` / **↻ 重播** | 动画与音乐同时从头开始 |
-| `F` | 全屏 |
-| `M` | 静音开关 |
-
-手机版左下角另有 **↻ 重播**、**⟲ 复位** 两个按钮。
-
-## 文件结构
-
-```
-.
-├── index.html          导航页（按屏幕方向推荐入口）
-├── pc.html             PC / 横屏版
-├── mobile.html         手机 / 竖屏版
-├── bgm.mp3             背景音乐（两版共用）
-├── preview-pc.png
-├── preview-mobile.png
-├── FONT-LICENSE.txt    内嵌字体许可是 SIL OFL 1.1
-└── README.md
-```
-
-`pc.html` 与 `mobile.html` 都是**自包含**的：样式、脚本、字体全部内联，唯独音乐是外部文件 `bgm.mp3`。
-
-> 换歌：把新音频命名为 `bgm.mp3` 覆盖即可，不必改代码。
-> 只是想静音演示：删掉 `bgm.mp3` 也能正常播放动画（会静默失败）。
-
-## 本地预览
-
-浏览器的 `file://` 对音频还算友好，但用本地服务器最稳：
+**Option B — Python**
 
 ```bash
-# 在仓库目录下
+# from the project root
 python -m http.server 8000
 ```
 
-- 电脑：`http://localhost:8000/`
-- 手机（同一 Wi-Fi）：`http://<电脑局域网IP>:8000/`
+Then open:
 
-## 部署到 GitHub Pages
+- Desktop — <http://localhost:8000/desktop/>
+- Mobile — <http://localhost:8000/mobile/> (narrow the window, or open it on a phone on the same Wi-Fi using your machine's LAN IP)
 
-1. 仓库 → **Settings** → **Pages**
-2. **Source** 选 `Deploy from a branch`，分支 `main`，目录 `/ (root)`
-3. 保存后等 1 分钟左右，访问 `https://cxwan.github.io/ChristmasTree/`
+**Option C — just double-click** `desktop/index.html`. It is fully self-contained; the music and the font live inside the file.
 
-之后手机浏览器直接输这个地址即可，也可以「添加到主屏幕」。
+> The first click/tap on the opening gate is required: browsers only allow audio with sound to start inside a user gesture.
 
-## 想改哪里
+---
 
-所有可调参数集中在两个 HTML 的 `<script>` 开头：
+## 🛠 Tech stack
 
-**`pc.html` / `mobile.html` 通用**
+| Layer | What is used |
+|-------|--------------|
+| Markup / styling | HTML5, CSS3 (`mask-image`, `clamp()`, `env(safe-area-inset-*)`, container queries for the code wall) |
+| Logic | Vanilla JavaScript (ES2020) — no framework, no bundler, no npm dependencies |
+| 3D rendering | WebGL2 + GLSL ES 3.00 (point sprites, additive blending, three-pass bloom) |
+| 2D rendering | Canvas 2D (aurora backdrop, snow layer, greeting sprite) |
+| Audio | `HTMLAudioElement` playing a `Blob` URL created from embedded base64 — no audio library |
+| Font | Great Vibes, embedded as a base64 WOFF2 subset |
 
-```js
-const SETTINGS = Object.freeze({
-  treeParticles: 76500,        // 树的粒子数（性能主要看这里）
-  groundParticles: 14600,      // 地面星环粒子
-  garlandTurns: 5.85,          // 绸带绕圈数
-  rotationSpeed: 0.087,        // 自动旋转速度（弧度/秒）
-  dustColor: [...],            // 冷蓝尘
-  silverColor: [...],
-  whiteColor: [...],
-  greenColor: [0.58, 1.00, 0.64],   // 树梢松绿
-  festiveRed: [...], festiveGold: [...],
-  bloomThreshold: 0.20,
-  bloomStrength: 1.53,
-  phases: { /* 时间轴：每个动作的秒数 */ },
-});
-```
+---
 
-**树梢绿色的比例**：在 `makeTree()` 里搜索
+## ✅ Browser support
 
-```js
-greenTip = length > .72 && random() < .55;
-```
+- Chrome / Edge / Brave — recent versions
+- Safari (macOS and iOS) — recent versions
+- Firefox — recent versions
+- WebGL2 is preferred; without it the page falls back to a Canvas 2D renderer with the same composition.
 
-`length > .72` = 只取枝头，`< .55` = 枝头里 55% 的点变绿。
+---
 
-**祝福文字**：字体已内嵌（base64），换字体只需替换 `@font-face` 的 `src` 与 `createGreeting()` 里的 `font`。
+## 📝 Credits & licence status
 
-**时间轴**：`SETTINGS.phases` 里的秒数决定 起跳 → 落水 → 画树 → 绸带 → 树顶 → 文字 的节奏。
+- **Font** — [Great Vibes](https://fonts.google.com/specimen/Great+Vibes) by TypeSETit, licensed under the **SIL Open Font License 1.1**. Full licence text and copyright notice: [`assets/FONT-LICENSE.txt`](assets/FONT-LICENSE.txt).
+- **Background music** — bundled in the repository for demo purposes only; rights belong to the original creator.
+- **Renderer** — the particle tree engine was adapted from a third-party WebGL Christmas tree project. If you plan to redistribute it commercially, verify the original engine's licence first.
+- **Project licence** — **not chosen yet**, see [`LICENSE`](LICENSE). Common options:
 
-## 兼容性
+  | Licence | What it means for this project |
+  |---------|-------------------------------|
+  | **MIT** | Anyone may use, modify and redistribute, including commercially, provided the copyright notice is kept. Shortest and most permissive; the usual choice for small visual demos. |
+  | **Apache-2.0** | Like MIT but adds an explicit patent grant and requires marking modified files. More formal, common in corporate projects. |
+  | **GPL-3.0** | Derivatives must stay GPL and ship source. Keeps the project open but blocks reuse in closed-source products. |
+  | **CC BY-NC 4.0** | Not a software licence — fine for the artwork, forbids commercial reuse. |
 
-- Chrome / Edge / Safari / Firefox 新版均可
-- 优先 WebGL2；不支持时自动降级到 Canvas 2D 渲染器
-- 尊重系统「减少动态效果」：开启时直接显示定稿画面
+  Until a licence file is added, the default is **all rights reserved**.
 
-## 致谢与授权
+---
 
-- **字体**：[Great Vibes](https://fonts.google.com/specimen/Great+Vibes)，SIL Open Font License 1.1，见 `FONT-LICENSE.txt`
-- **音乐**：仓库自带 `bgm.mp3`，仅供演示，版权归原作者
-- **渲染引擎**：基于一份第三方 WebGL 圣诞树作品改造（重写了文字、配色、交互与时间轴）。**若你打算以商业方式再分发，请先确认原引擎的授权**
-- 本人新增/修改的部分（导航页、手机竖屏适配、交互、按钮、雪层、README）可自由取用
+## 👤 Author
+
+**CxWan** — <https://github.com/CxWan>

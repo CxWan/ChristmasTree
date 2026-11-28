@@ -1,0 +1,57 @@
+LICENCE STATUS: TO BE CONFIRMED
+================================
+
+This project does not yet carry an open-source licence.
+
+Copyright (c) 2026 CxWan. All rights reserved until a licence is chosen.
+
+Why this file exists
+--------------------
+Adding a licence is a legal decision, and it should be made by the project
+owner rather than assumed. Without a licence file, the default position under
+copyright law is "all rights reserved": others may look at the code, but may
+not redistribute it or build on it.
+
+Ready-to-use options
+--------------------
+Replace this file with the full text of whichever licence you pick:
+
+  * MIT            https://choosealicense.com/licenses/mit/
+                   Permissive. Use, modify, redistribute — including in
+                   closed-source and commercial products — as long as the
+                   copyright notice is preserved. Simplest and most common
+                   choice for a small visual demo like this one.
+
+  * Apache-2.0     https://choosealicense.com/licenses/apache-2.0/
+                   Like MIT, plus an explicit patent grant and a requirement
+                   to mark modified files. More formal; common in companies.
+
+  * GPL-3.0        https://choosealicense.com/licenses/gpl-3.0/
+                   Copyleft: derivatives must also be GPL and ship their
+                   source. Keeps the project open but blocks reuse inside
+                   closed-source products.
+
+  * CC BY-NC 4.0   https://creativecommons.org/licenses/by-nc/4.0/
+                   Not a software licence. Suitable if you only want to
+                   protect the artwork, but it forbids commercial reuse and
+                   is a poor fit for source code.
+
+Third-party components — check these before choosing
+-----------------------------------------------------
+  * Great Vibes font ......... SIL Open Font License 1.1 (see
+                               assets/FONT-LICENSE.txt). OFL permits bundling
+                               with any project, commercial or not, as long as
+                               the font itself is not sold on its own.
+  * Particle tree renderer ... adapted from a third-party WebGL Christmas tree
+                               project. Its original licence has not been
+                               verified; confirm before redistributing
+                               commercially.
+  * Background music ......... bundled for demonstration only. The composition
+                               and recording belong to their original authors;
+                               a software licence does not cover the audio.
+
+What to do
+----------
+1. Pick a licence (MIT is the usual recommendation for this kind of project).
+2. Replace this file with its full text and fill in the copyright line.
+3. Mention the choice in README.md, section "Credits & licence status".
