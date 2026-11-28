@@ -4,6 +4,8 @@ A self-contained, interactive Christmas scene for the web — **two independent 
 
 > 一个完全自包含的圣诞主题交互网页，分为**桌面版**与**手机版**两个独立版本。每个版本都是一个单独的 HTML 文件，画面、字体与背景音乐全部内嵌，双击即可运行，无需任何构建工具或网络资源。
 
+> **[⬇ Download v1.0.0](https://github.com/CxWan/ChristmasTree/releases/latest)** — offline, double-clickable HTML builds (desktop + mobile + zip bundle).
+
 ---
 
 ## ✨ Preview
