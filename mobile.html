@@ -65,28 +65,33 @@ const SETTINGS = Object.freeze({
 
       /* 代码滚动面板：铺在圣诞树左后方的空白天空里 */
       .winter-code {
-        inset: 30% auto 34% 3%;
+        inset: 11% auto 40% 3%;
         width: 46%;
         color: #4d5b67;
         mask-image: linear-gradient(transparent, #000 12%, #000 74%, transparent);
       }
       .winter-code pre {
-        font-size: clamp(6px, 1.95cqw, 22px);
+        font-size: clamp(6px, 1.85cqw, 20px);
         line-height: 1.5;
       }
       .winter-code-scroll { animation-duration: 110s; }
 
       #tips { font-size: 10.5px; left: 14px; right: 14px; bottom: 58px; text-align: left; letter-spacing: .02em; }
     }
-    #arctic {
-      z-index: 0;
-      /* 极光按 16:9 的自然比例画，宽度铺满屏幕、贴在顶部，不再拉伸变形 */
-      /* 铺满整个屏幕高度：极光上下半屏都有，不再只出现在顶部 */
-      width: 100vw;
-      height: 100dvh;
-      top: 0; bottom: 0;
-      /* 底部渐隐，柔化它自带的湖面地平线 */
-      mask-image: linear-gradient(to bottom, #000 55%, rgba(0,0,0,.5) 78%, transparent 96%);
+    /* 源画布只取样，不直接显示 */
+    #arctic { opacity: 0; z-index: 0; width: 100vw; height: auto; top: 0; }
+    /* 顶部：极光的"纯天空"段 */
+    #arcticTop {
+      z-index: 0; left: 0; top: 0;
+      width: 100vw; height: 100dvh;
+      mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+    }
+    /* 下半屏：复制同一段天空垫在底部（不是镜像，避免又出现接缝感） */
+    #arcticLow {
+      z-index: 0; left: 0; bottom: 0;
+      width: 100vw; height: 40dvh;
+      opacity: .5; display: none;
+      mask-image: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.4) 50%, transparent 100%);
     }
     #snow { z-index: 2; pointer-events: none; }
     /* 下半屏再补一层柔和的极光辉光（青绿 + 淡紫），让下方也有光 */
@@ -96,19 +101,6 @@ const SETTINGS = Object.freeze({
       background:
         radial-gradient(90% 70% at 22% 100%, rgba(70, 170, 150, .20), transparent 68%),
         radial-gradient(80% 62% at 78% 100%, rgba(120, 90, 190, .16), transparent 70%);
-    }
-    /* 下半屏的极光：把顶部极光镜像到底部，像湖面倒影，整块背景都有光 */
-    #arctic2 {
-      z-index: 0;
-      width: 100vw; height: auto;
-      top: auto; bottom: 0;
-      display: none;
-    }
-    /* 极光底边柔化，避免出现一条硬边 */
-    .stage::before {
-      content: ''; position: absolute; z-index: 1; pointer-events: none;
-      left: 0; right: 0; top: 0; height: 62vh;
-      background: linear-gradient(180deg, transparent 58%, rgba(3, 8, 16, .85) 88%, #05080f 100%);
     }
     #scene { z-index: 1; mix-blend-mode: screen; }
     #accents { z-index: 3; pointer-events: none; }
@@ -191,7 +183,8 @@ const SETTINGS = Object.freeze({
 <body>
   <main class="stage" role="img" aria-label="A glowing five-pointed star bounces on a frozen lake and draws a Christmas tree beneath the aurora. Merry Christmas.">
     <canvas id="arctic" aria-hidden="true"></canvas>
-    <canvas id="arctic2" aria-hidden="true"></canvas>
+    <canvas id="arcticTop" aria-hidden="true"></canvas>
+    <canvas id="arcticLow" aria-hidden="true"></canvas>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="winter-code" aria-hidden="true">
   <div class="winter-code-scroll">
@@ -2893,8 +2886,10 @@ function createSnowLayer(canvas) {
 const stage = document.querySelector('.stage');
 const accents = document.querySelector('#accents');
 const arctic = document.querySelector('#arctic');
-const arctic2 = document.querySelector('#arctic2');
-const arctic2Ctx = arctic2 ? arctic2.getContext('2d') : null;
+const arcticTop = document.querySelector('#arcticTop');
+const arcticLow = document.querySelector('#arcticLow');
+const arcticTopCtx = arcticTop ? arcticTop.getContext('2d') : null;
+const arcticLowCtx = arcticLow ? arcticLow.getContext('2d') : null;
 let canvas = document.querySelector('#scene');
 const qa = new URLSearchParams(location.search).get('qa');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2933,11 +2928,8 @@ function fit() {
   arctic.width = arW; arctic.height = arH;
   arctic.style.width = '100vw';
   arctic.style.height = 'auto';
-  if (arctic2) {
-    arctic2.width = arW; arctic2.height = arH;
-    arctic2.style.width = '100vw';
-    arctic2.style.height = 'auto';
-  }
+  if (arcticTop) { arcticTop.width = width; arcticTop.height = Math.max(2, Math.round(height * 0.46)); }
+  if (arcticLow) { arcticLow.width = width; arcticLow.height = Math.max(2, Math.round(height * 0.40)); }
   snowLayer.resize();
   if (changed) scene.resize();
 }
@@ -2971,9 +2963,17 @@ function paint(time) {
   }
   backdrop.draw(time);
   // 极光镜像到底部（倒影）
-  if (arctic2Ctx) {
-    arctic2Ctx.clearRect(0, 0, arctic2.width, arctic2.height);
-    arctic2Ctx.drawImage(arctic, 0, 0, arctic2.width, arctic2.height);
+  // 只取极光画布顶部的"天空段"（避开它自带的远山/湖面地平线）
+  const skyH = Math.max(2, Math.round(arctic.height * 0.42));
+  if (arcticTopCtx) {
+    arcticTopCtx.clearRect(0, 0, arcticTop.width, arcticTop.height);
+    arcticTopCtx.drawImage(arctic, 0, 0, arctic.width, skyH,
+      0, 0, arcticTop.width, arcticTop.height);
+  }
+  if (arcticLowCtx) {
+    arcticLowCtx.clearRect(0, 0, arcticLow.width, arcticLow.height);
+    arcticLowCtx.drawImage(arctic, 0, 0, arctic.width, skyH,
+      0, 0, arcticLow.width, arcticLow.height);
   }
   // A smaller shift of the distant shore gives the low shot depth.
   const parallax = 1 - smooth(SETTINGS.phases.ribbonStart, SETTINGS.phases.crown, time);
